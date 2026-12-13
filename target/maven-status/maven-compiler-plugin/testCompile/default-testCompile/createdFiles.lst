@@ -1,0 +1,6 @@
+hu\trianglesched\lowerbound\LowerBoundTest.class
+hu\trianglesched\greedy\GreedySchedulerTest.class
+hu\trianglesched\cplex\CplexModelsTest.class
+hu\trianglesched\model\InstanceAndScheduleTest.class
+hu\trianglesched\experiments\ExperimentInputsTest.class
+hu\trianglesched\exact\ExactSolversTest.class
