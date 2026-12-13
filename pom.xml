@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>hu.trianglesched</groupId>
+    <artifactId>triangle-scheduling</artifactId>
+    <version>1.0.0</version>
+    <packaging>jar</packaging>
+
+    <name>Triangle scheduling - Greedy es CPLEX</name>
+    <description>A haromszog-utemezesi problema Greedy algoritmusa (Durr et al. 2018) es
+        CPLEX-alapu optimum-vizsgalata (Balogh et al. 2024)</description>
+
+    <properties>
+        <maven.compiler.release>17</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+
+        <!-- A helyi Maven repóba telepített cplex.jar verziója (lásd README, 1. lépés). -->
+        <cplex.version>22.1.2</cplex.version>
+        <!-- Opcionális JVM-argumentumok a tesztekhez, pl.
+             mvn test -Dcplex.jvm.args=-Djava.library.path=/opt/ibm/ILOG/CPLEX_Studio2211/cplex/bin/x86-64_linux -->
+        <cplex.jvm.args></cplex.jvm.args>
+
+        <junit.version>5.11.4</junit.version>
+        <main.class>hu.trianglesched.cli.Main</main.class>
+    </properties>
+
+    <dependencies>
+        <!-- IBM ILOG CPLEX (nem érhető el a Maven Centralon, helyben kell telepíteni). -->
+        <dependency>
+            <groupId>com.ibm.ilog</groupId>
+            <artifactId>cplex</artifactId>
+            <version>${cplex.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+            </plugin>
+
+            <!-- Tesztek; a CPLEX-es tesztek kimaradnak (skipped), ha a natív könyvtár nem található. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.2</version>
+                <configuration>
+                    <argLine>-Xss16m ${cplex.jvm.args}</argLine>
+                </configuration>
+            </plugin>
+
+            <!-- Futtatható "fat jar": target/triangle-scheduling-1.0.0.jar (a cplex.jar osztályaival együtt). -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>3.6.0</version>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                        <configuration>
+                            <createDependencyReducedPom>false</createDependencyReducedPom>
+                            <transformers>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                    <mainClass>${main.class}</mainClass>
+                                </transformer>
+                            </transformers>
+                            <filters>
+                                <filter>
+                                    <artifact>*:*</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/*.SF</exclude>
+                                        <exclude>META-INF/*.DSA</exclude>
+                                        <exclude>META-INF/*.RSA</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Futtatás Mavenből: mvn compile exec:java -Dexec.args="paper" -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.5.0</version>
+                <configuration>
+                    <mainClass>${main.class}</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
