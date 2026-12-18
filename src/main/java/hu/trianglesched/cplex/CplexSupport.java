@@ -4,7 +4,7 @@ import ilog.cplex.IloCplex;
 
 /**
  * Segédfüggvények a CPLEX elérhetőségének ellenőrzéséhez. A cplex.jar a fordításhoz kell, a
- * futtatáshoz pedig a natív könyvtár is (pl. Windows: cplex2211.dll, Linux: libcplex2211.so),
+ * futtatáshoz pedig a natív könyvtár is (pl. Windows: cplex2212.dll, Linux: libcplex2212.so),
  * amelyet a {@code -Djava.library.path=...} JVM-kapcsolóval kell megadni.
  */
 public final class CplexSupport {

@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: hu.trianglesched.greedy.GreedySchedulerTest
--------------------------------------------------------------------------------
-Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.412 s -- in hu.trianglesched.greedy.GreedySchedulerTest

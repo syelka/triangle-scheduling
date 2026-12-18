@@ -21,7 +21,7 @@
         <!-- A helyi Maven repóba telepített cplex.jar verziója (lásd README, 1. lépés). -->
         <cplex.version>22.1.2</cplex.version>
         <!-- Opcionális JVM-argumentumok a tesztekhez, pl.
-             mvn test -Dcplex.jvm.args=-Djava.library.path=/opt/ibm/ILOG/CPLEX_Studio2211/cplex/bin/x86-64_linux -->
+             mvn test -Dcplex.jvm.args=-Djava.library.path=/opt/ibm/ILOG/CPLEX_Studio2212/cplex/bin/x86-64_linux -->
         <cplex.jvm.args></cplex.jvm.args>
 
         <junit.version>5.11.4</junit.version>

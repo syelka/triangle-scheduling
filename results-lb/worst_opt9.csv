@@ -1,2 +1,2 @@
 n,bound,status,ratio,ratio_upper_bound,seconds,instance_raw,instance_integer,greedy_gapsum,greedy_first,greedy_last,opt,lower_bound
-9,EXACT_OPT,OPTIMAL,1.111111111,1.111111111,951.7552723,"1, 0.277778*2, 0.166667, 0.166667, 0.166667, 0.083333*3","36, 10*2, 6*3, 3*3",40,36,40,36,36
+9,EXACT_OPT,OPTIMAL,1.111111111,1.111111235,6.5918953,"1, 0.222222*2, 0.166667*2, 0.166667, 0.083333*3","36, 8*2, 6*3, 3*3",40,38,40,36,36

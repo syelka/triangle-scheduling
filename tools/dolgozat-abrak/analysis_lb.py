@@ -78,7 +78,7 @@ for n in sorted(set(opt_rows) | set(lb_rows)):
     lv, li = cell(l)
     rows.append([str(n), f"{pub1[0]}/{pub1[1]}" if pub1 else "–", ov, oi, f"{pub2[0]}/{pub2[1]}" if pub2 else "–", lv])
 tables["worst"] = dict(
-    number="6.1.", caption="A legrosszabb input keresése kis $n$-re (*: az időkorlát miatt nem bizonyított optimum)",
+    number="6.1.", caption="A legrosszabb input keresése kis $n$-re" + (" (*: az időkorlát miatt nem bizonyított optimum)" if any(r["status"] != "OPTIMAL" for r in lb_rows.values()) else ""),
     header=["$n$", "Közölt\n$GR/OPT$", "$GR/OPT$\n(saját futás)", "A talált input", "Közölt\n$GR/L_{max}$",
             "$GR/L_{max}$\n(saját futás)"],
     rows=rows, widths=[6, 12, 16, 36, 13, 17], align=["c", "c", "c", "l", "c", "c"], fontSize=19)
@@ -93,6 +93,7 @@ for n, r in lb_rows.items():
     values[f"worst.lb.{n}"] = hu(f(r["ratio"]), 4)
     values[f"worst.lb.{n}.s"] = thousands(f(r["seconds"]))
     values[f"worst.lb.{n}.status"] = r["status"]
+    values[f"worst.lb.{n}.instance"] = (r["instance_integer"] or r["instance_raw"]).replace("*", "×")
 for n, r in opt_rows.items():
     values[f"worst.opt.{n}.s"] = hu(f(r["seconds"]), 1)
 values["worst.lb.max_n"] = max(lb_rows) if lb_rows else "–"

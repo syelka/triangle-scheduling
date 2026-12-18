@@ -121,7 +121,7 @@ opt_status, ratio, ratio_vs_lb, binary_tree_ratio, solver, seconds` (vessző elv
 
 ```bash
 # a teljes sorozat (kis inputok CPLEX-szel, szélsőséges esetek, hosszú inputok, modell-összehasonlítás)
-experiment --out results --time 600
+experiment --out results
 # csak egyes részek; az extreme és a long rész CPLEX nélkül is fut
 experiment --suite extreme,long --out results
 # gyors próbafutás csökkentett méretekkel
@@ -132,6 +132,8 @@ A kimeneti mappába CSV-fájlok kerülnek (`small.csv`, `small_summary.csv`, `ne
 `noisy_summary.csv`, `search.csv`, `long.csv`, `long_summary.csv`, `models.csv`, `models_summary.csv`), a konzolra
 pedig összesítő táblázatok. Minden véletlen input a `--seed` értékből (alapértelmezés: 2026) származik, így a
 futás megismételhető: az arányok és optimumok gépfüggetlenek, csak az idők térnek el.
+A `results` mappában a dolgozat 5. fejezetének eredményei vannak (CPLEX 22.1.2, alapértelmezett 60 s-os időkorlát),
+részenként alkönyvtárakba rendezve (`small`, `extreme`, `long`); a `results-lb` mappa a 6. fejezet számításait tartalmazza.
 
 ### Alsó korlát a közelítési arányra (dolgozat, 6. fejezet)
 
@@ -194,8 +196,8 @@ A változók és a (2)–(27) feltételek a cikk jelölését követik (a `.lp` 
    R* = GR*/C. Ez egyetlen MILP, ugyanazzal az optimummal, élesebb big-M értékekkel (L = C ill. 2C).
 2. A PI_ij változók és a (4)–(7) linearizálás elhagyható, mert (3) miatt min(P_i, P_j) = P_i.
 3. **Érvényes egyenlőtlenségek** (kikapcsolható: `--no-cuts`): a (28) alsó korlát a pontos OPT-modellben is, és
-   MG_i ≤ MG_{i−1}. Az optimumot nem változtatják, de az LP-relaxációt sokkal erősebbé teszik. Egy nyílt
-   forrású megoldóval (HiGHS) mérve: n = 6 69 s → 1,2 s, n = 7 > 300 s → 3,6 s, n = 8 → 29 s.
+   MG_i ≤ MG_{i−1}. Az optimumot nem változtatják, de az LP-relaxációt sokkal erősebbé teszik. CPLEX 22.1.2-vel
+   mérve: n = 8 268 s → 0,5 s, n = 9 900 s alatt nem bizonyított (felső korlát 1,65) → 6,5 s.
 4. A `--bound lb` a (28)-as változat (2. táblázat): GR / L_max maximalizálása.
 
 A modell által talált inputot a `worst` parancs egész alakra hozza, majd a modelltől függetlenül újraszámolja a
@@ -212,25 +214,24 @@ GR/LB = 47/40) találja meg.
 
 ## Megfigyelések a cikkekkel kapcsolatban
 
-Ezeket érdemes a témavezetővel is átbeszélni, mielőtt a dolgozatba kerülnek.
+A futások a következő pontokon adtak a cikkekben közöltektől eltérő eredményt (részletesen: a dolgozat 6. fejezete).
 
 1. **Az 1,27-es alsó korlát javítható.** A cikk 1,27-es értéke (3 994 960 / 3 145 728 ≈ 1,26996) a perturbálatlan
    C∘C∘C∘C inputon, első-rés szabállyal jön ki; perturbálva ugyanez az input 1,278267-et ad. Új bázisokkal és kevert
    beágyazással (`lowerbound` parancs) a bizonyított korlát 1,297195 (B∘E∘D∘D∘F, 16 777 216 munka).
 2. **1. táblázat, n = 9: a közölt 11/10 nem a modell optimuma.** A cikk ezt bizonyított optimumként közli
-   (SCIP, 8986 s, 0% rés), de a `worst --n 9` talált egy jobb inputot: **36, 10, 10, 6, 6, 6, 3, 3, 3**, amelyre
-   GR = 40 és OPT = 36, vagyis az arány 10/9 ≈ 1,111. Ezt a modelltől függetlenül is ellenőriztem: az OPT = 36
-   korlátozás és szétválasztással bizonyított, a Greedy pedig utolsó-rés szabállyal, ill. a résösszeg-modellben
-   40-et ad. Epsilon-perturbációval a Dürr-féle Greedy is 40,001-et ad.
-   Az input a (15) feltételt egyenlőséggel teljesíti (a legnagyobb rés 6 = 2·3), amit a modell megenged.
-   Ha a három kis munka mérete 3,001, az utolsó lépés már szigorúan növeli a makespant, és az arány
-   40,002 / 36,006, ami szintén 10/9-hez tart. Hosszabb időkorláttal (`worst --n 9 --time 1800`) a nyílt forrású
-   megoldó 952 s alatt bizonyította, hogy n = 9-re 10/9 az optimum.
+   (SCIP, 8986 s, 0% rés), de a `worst --n 9 --time 1800` CPLEX 22.1.2-vel 6,6 s alatt bizonyította, hogy n = 9-re
+   **10/9 ≈ 1,111** az optimum, például a **36, 8, 8, 6, 6, 6, 3, 3, 3** inputon (GR = 40, OPT = 36). Ezt a modelltől
+   függetlenül is ellenőriztem: az OPT = 36 korlátozás és szétválasztással bizonyított, a Greedy utolsó-rés
+   szabállyal és a résösszeg-modellben is 40-et ad, a méretek ezerszeresével és a legnagyobb +1 perturbációval
+   az első-rés Greedy 40 000-et (az optimum legfeljebb 36 001). Ugyanezt az arányt adja a 36, 10, 10, 6, 6, 6, 3, 3, 3
+   input is.
 3. **2. táblázat, n = 9:** a GR/LB = 32/29 elírás; az input (13, 13, 8, 5, 5, 3, 3, 3, 3) mellett GR = 33, LB = 29,
    tehát 33/29 ≈ 1,138 – a táblázatban szereplő tizedes tört ehhez tartozik.
-4. **2. táblázat, n = 12: a közölt 23/20 nem a modell optimuma.** A `worst --n 12 --bound lb` 900 s alatt
-   (bizonyítás nélkül) a **34, 13, 8, 8, 5, 5, 3, 3, 3, 3, 3, 3** inputot találta: a résösszeg-Greedy 42-t ad,
-   L_max = 36, vagyis GR/L_max = 7/6 ≈ 1,167 > 1,15. (OPT = 40, tehát GR/OPT = 1,05.)
+4. **2. táblázat, n = 12: a közölt 23/20 nem a modell optimuma.** A `worst --n 4 --to 12 --bound lb --time 900`
+   CPLEX 22.1.2-vel 114 s alatt bizonyította, hogy n = 12-re a GR/L_max legnagyobb értéke **7/6 ≈ 1,167 > 1,15**,
+   például a **36, 15, 8, 8, 5, 5, 3, 3, 3, 3, 3, 3** inputon (résösszeg-Greedy 42, L_max = 36; OPT = 40).
+   Ugyanez a futás n = 11-re is bizonyította a közölt 103/88-at.
 5. A Greedy két értelmezése (lásd fent) a 8, 3, 2, 2 típusú inputokon eltérő eredményt ad; a cikkek táblázatai a
    `SUM_OF_GAPS` / tetszőleges döntetlen-kezelésű értéket közlik, amely epsilon-perturbációval a Dürr-féle
    algoritmusban is elérhető.

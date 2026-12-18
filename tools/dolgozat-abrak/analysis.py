@@ -376,9 +376,9 @@ if os.path.exists(models_path):
         dj = [r for r in ms if int(r["n"]) == n and "diszjunktív" in r["solver"]][0]
         rows.append([str(n), ti["count"],
                      thousands(f(ti["mean_variables"])), thousands(f(ti["mean_constraints"])),
-                     f"{ti['proven']}/{ti['count']}", "[[" + hu(f(ti["mean_seconds"]), 2) + "]]",
+                     f"{ti['proven']}/{ti['count']}", hu(f(ti["mean_seconds"]), 2),
                      thousands(f(dj["mean_variables"])), thousands(f(dj["mean_constraints"])),
-                     f"{dj['proven']}/{dj['count']}", "[[" + hu(f(dj["mean_seconds"]), 2) + "]]"])
+                     f"{dj['proven']}/{dj['count']}", hu(f(dj["mean_seconds"]), 2)])
         values[f"models.{n}.ti_vars"] = thousands(f(ti["mean_variables"]))
         values[f"models.{n}.dj_vars"] = thousands(f(dj["mean_variables"]))
         values[f"models.{n}.ti_s"] = hu(f(ti["mean_seconds"]), 2)
